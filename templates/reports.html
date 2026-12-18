@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% macro grid(title,rows,cols) %}<section class="panel"><h2>{{title}}</h2><div class="scroll"><table><thead><tr>{% for k,label in cols %}<th>{{label}}</th>{% endfor %}</tr></thead><tbody>{% for r in rows %}<tr>{% for k,label in cols %}<td>{{r[k] if r[k]!=none else '—'}}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{cols|length}}">暂无记录</td></tr>{% endfor %}</tbody></table></div></section>{% endmacro %}
+{% block body %}<h1>营业报表</h1><form class="inline" method="get"><label>日报起始<input type="date" name="start" value="{{request.args.start}}"></label><label>日报截止<input type="date" name="end" value="{{request.args.end}}"></label><button>查询日报</button></form>
+{{grid('营业日报',daily,[('day','日期'),('orders','支付单'),('tickets','出票'),('receipts','收款 ¥'),('refunds','退款 ¥'),('fees','手续费 ¥'),('net','净收入 ¥'),('occupancy','场次上座率 %'),('refund_rate','支付单退票率 %')])}}
+{{grid('影片票房',movies,[('title','片名'),('shows','场次'),('admissions','有效人次'),('revenue','实付票房 ¥'),('avg_admissions','场均人次')])}}
+{{grid('场次余票与上座率',shows,[('title','片名'),('start_time','开场'),('hall_name','影厅'),('capacity','总座'),('available','可售'),('sold','已售'),('occupancy','上座率 %')])}}
+{{grid('会员消费',members,[('username','账号'),('member_level','等级'),('points','积分'),('spending','累计有效消费 ¥'),('last_purchase','最近消费')])}}{% endblock %}

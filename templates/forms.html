@@ -1,0 +1,17 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endmacro %}
+{% macro shows(rows,desk=false) %}
+<div class="list">
+  {% for s in rows %}
+  <article class="show">
+    <div>
+      <strong>{{s.start_time.strftime('%m月%d日　%H:%M')}} – {{s.end_time.strftime('%H:%M')}}</strong>
+      <small>{{s.title}} · {{s.hall_name}} · {{s.hall_type}} · {{s.language_version}}</small>
+    </div>
+    <span>余 {{s.available}} 座</span><b>¥{{s.base_price}}</b>
+    {% if not s.available %}<span>暂无余座</span>
+    {% elif g.user and g.user.role=='admin' %}<a class="outline" href="/manage?tab=sessions">管理排片</a>
+    {% else %}<a class="button" href="/show/{{s.session_id}}">{{'开单' if desk else '选座'}}</a>{% endif %}
+  </article>
+  {% else %}<p class="empty">暂无可售场次</p>{% endfor %}
+</div>
+{% endmacro %}

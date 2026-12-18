@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import token with context %}
+{% block title %}选座 · {{show.title}} · 光幕影院{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/seating.css">
+<script defer src="/static/seat-finder.js"></script>
+<script defer src="/static/seating.js"></script>
+{% endblock %}
+{% block body %}
+<a class="back" href="/movie/{{show.movie_id}}">← 重新选场</a>
+<h1>{{show.title}}</h1>
+<p>{{show.hall_name}} · {{show.hall_type}} · {{show.start_time.strftime('%m月%d日 %H:%M')}} · {{show.language_version}}</p>
+<form method="post" class="auditorium">
+  {{token()}}
+  <section class="floor" aria-label="影厅座位图">
+  <div class="screen">银 幕</div>
+  <div class="scroll">
+    <div class="seats" style="--cols:{{(seats|map(attribute='col_no')|max) or 1}}">
+      {% for s in seats %}
+      <label class="seat {{s.status}}" style="grid-column:{{s.col_no}};grid-row:{{s.row_no}}"
+             title="{{states[s.seat_type]}} · ¥{{s.price}} · {{states[s.status]}}">
+        <input name="seat" data-cents="{{(s.price*100)|int}}" value="{{s.seat_id}}"
+               data-row="{{s.row_no}}" data-col="{{s.col_no}}" data-type="{{s.seat_type}}"
+               aria-label="{{s.row_no}}排{{s.col_no}}座，{{states[s.seat_type]}}，{{states[s.status]}}，{{s.price}}元"
+               type="checkbox" {{'disabled' if s.status!='available'}}>
+        <span>{{s.row_no}}-{{s.col_no}}{% if s.seat_type=='accessible' %}♿︎{% elif s.seat_type=='couple' %}♡{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="legend">
+    <i></i>可售 <i class="picked"></i>已选 <i class="locked"></i>锁定 <i class="sold"></i>已售
+  </div>
+  <small>♿︎ 无障碍座　♡ 情侣座　·　特殊座位请手选</small>
+  </section>
+  <aside class="stub">
+  <div data-finder></div>
+  {% if g.user.role=='cashier' %}
+    <label>代购观众账号（留空使用柜台余额）<input name="buyer"></label>
+  {% endif %}
+  <output aria-live="polite"></output>
+  <button type="submit">锁座并确认订单</button>
+  <small>提交后才锁座，最长保留 15 分钟</small>
+  </aside>
+</form>
+{% endblock %}

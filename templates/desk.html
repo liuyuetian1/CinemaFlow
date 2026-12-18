@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% import 'forms.html' as f with context %}{% block body %}<h1>影院售票台</h1><p>选择场次为观众开单，可使用观众账号或柜台模拟余额。</p>{{f.shows(shows,true)}}{% endblock %}

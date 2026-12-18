@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同行选座 · CinemaFlow 离线体验</title>
+<link rel="stylesheet" href="../static/cinema.css">
+<link rel="stylesheet" href="../static/seating.css">
+<header>
+  <div class="bar">
+    <div class="brand"><img src="../static/mark.svg" alt="">CinemaFlow</div>
+    <span class="eyebrow">离线体验　 /　 SEAT LAB</span>
+  </div>
+</header>
+<main>
+  <div class="heading">
+    <div><h1>一起坐，怎么选？</h1>
+    <p>试着找 3 个连座，再切换到满座前的最后几分钟。</p></div>
+    <label>模拟场景
+      <select id="scene">
+        <option value="normal">普通厅 · 余座充足</option>
+        <option value="aisle">双区厅 · 中间有过道</option>
+        <option value="last">临近满座 · 只剩单座</option>
+      </select>
+    </label>
+  </div>
+  <div class="auditorium">
+    <section class="floor" aria-label="影厅座位图">
+      <div class="screen">银 幕</div>
+      <div class="scroll"><div class="seats"></div></div>
+      <div class="legend"><i></i>可售 <i class="picked"></i>已选 <i class="locked"></i>锁定 <i class="sold"></i>已售</div>
+      <small>♿︎ 无障碍座可手选　·　空白列代表过道</small>
+    </section>
+    <aside class="stub">
+      <div data-finder></div>
+      <output aria-live="polite"></output>
+      <small>每张 ¥40　·　只演示选座，不产生订单</small>
+    </aside>
+  </div>
+</main>
+<footer>样例数据保存在本页。编辑布局字符，就能试验自己的放映厅。</footer>
+<script src="../static/seat-finder.js"></script>
+<script>
+  // . 普通座，X 已售，L 锁定，A 无障碍座，空格表示没有座位。
+  const layouts = {
+    normal: ['X......X', '...LL...', 'X.....XX', '........', '..XX...A'],
+    aisle:  ['X... ...X', '.... .LL.', '.XX. ....', '.... ....', 'A... ...X'],
+    last:   ['XX.XXXXX', 'XXLXXX.X', 'X.XXXXXX', 'XXXX.XXX', 'AXXXXXXX']
+  };
+  const scene = document.querySelector('#scene');
+  function draw() {
+    const layout = layouts[scene.value];
+    const map = document.querySelector('.seats');
+    map.replaceChildren();
+    map.style.setProperty('--cols', Math.max(...layout.map(line => line.length)));
+    layout.forEach((line, i) => [...line].forEach((cell, j) => {
+      if (cell === ' ') return;
+      const row = i + 1, col = j + 1;
+      const status = cell === 'X' ? 'sold' : cell === 'L' ? 'locked' : 'available';
+      const label = document.createElement('label');
+      label.className = 'seat ' + status;
+      label.style.gridArea = row + ' / ' + col;
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'seat';
+      input.disabled = status !== 'available';
+      Object.assign(input.dataset, {row, col, cents:4000, type:cell === 'A' ? 'accessible' : 'standard'});
+      const text = document.createElement('span');
+      text.textContent = row + '-' + col + (cell === 'A' ? '♿︎' : '');
+      label.append(input, text);
+      map.append(label);
+    }));
+  }
+  draw();
+  scene.onchange = () => { draw(); mountSeating(document.querySelector('.auditorium')); };
+</script>
+<script src="../static/seating.js"></script>
+</html>

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% import 'forms.html' as f with context %}
+{% block title %}{{item.title}} · 光幕影院{% endblock %}
+{% block body %}
+<a href="/" class="back">← 影片排片</a>
+<section class="detail">
+  {% if item.poster_url %}<img alt="{{item.title}}海报" src="{{item.poster_url}}">{% endif %}
+  <div>
+    <h1>{{item.title}}</h1>
+    <div class="meta">{{item.category}} · {{item.duration_min}} 分钟{% if item.director %} · 导演 {{item.director}}{% endif %}</div>
+    <p>{{item.description or ''}}</p>
+  </div>
+</section>
+<h2>可售场次</h2>
+{{f.shows(shows)}}
+{% endblock %}

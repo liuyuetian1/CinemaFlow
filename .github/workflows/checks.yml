@@ -1,0 +1,44 @@
+name: CinemaFlow checks
+
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the standalone seat finder
+        run: node --test tests/seats.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install and run unit tests
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -v
+      - name: Verify booking on isolated MySQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CINEMAFLOW_DB_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$CINEMAFLOW_DB_PASSWORD"
+          export CINEMAFLOW_DB_PORT=13387
+          docker run -d --name cinema-db -p 127.0.0.1:13387:3306 \
+            -e MYSQL_ROOT_PASSWORD="$CINEMAFLOW_DB_PASSWORD" -e MYSQL_ROOT_HOST=% mysql:8.0.46
+          for attempt in {1..60}; do
+            if python -c 'from app.database import connect; connect(server_only=True).close()' 2>/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          python run.py verify
+      - name: Clean up the test container
+        if: always()
+        run: docker rm -f cinema-db || true

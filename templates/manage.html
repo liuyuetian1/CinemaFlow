@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% from 'forms.html' import token with context %}
+{% macro input(label,name,value='',type='text',extra='') %}<label>{{label}}<input name="{{name}}" type="{{type}}" value="{{value}}" {{extra}} required></label>{% endmacro %}
+{% macro base(tab,id=None) %}{{token()}}<input type="hidden" name="tab" value="{{tab}}">{% if id %}<input type="hidden" name="id" value="{{id}}">{% endif %}{% endmacro %}
+{% macro remove(tab,id) %}<form class="inline" method="post" onsubmit="return confirm('确认执行此操作？')">{{base(tab,id)}}<button class="plain" name="action" value="{{'cancel' if tab=='sessions' else 'delete'}}">{{'取消场次' if tab=='sessions' else '删除'}}</button></form>{% endmacro %}
+{% block body %}<h1>影院管理</h1><div class="tabs">{% for k,label in [('movies','影片'),('halls','影厅与座位'),('sessions','排片'),('members','会员与优惠')] %}<a class="{{'active' if tab==k}}" href="?tab={{k}}">{{label}}</a>{% endfor %}</div>
+{% if tab=='movies' %}
+<section class="panel">
+  <h2>{{'编辑' if edit else '新增'}}影片</h2>
+  <form method="post" enctype="multipart/form-data" class="movie-form">
+    {{base(tab,edit.movie_id if edit)}}
+    <div class="poster-box">
+      <img id="poster-preview" alt="海报预览" {% if edit and edit.poster_url %}src="{{edit.poster_url}}"{% else %}hidden{% endif %}>
+      <span id="poster-empty" {% if edit and edit.poster_url %}hidden{% endif %}>海报预览</span>
+    </div>
+    <div class="fields">
+      {% if not edit %}{{input('影片编号','code','','text','maxlength=20')}}{% endif %}
+      {{input('片名','title',edit.title if edit else '')}}
+      {{input('类型','category',edit.category if edit else '')}}
+      {{input('时长（分钟）','duration',edit.duration_min if edit else 100,'number','min=1')}}
+      <label>状态<select name="status">
+        <option value="1">已上架</option><option value="0" {{'selected' if edit and not edit.status}}>已下架</option>
+      </select></label>
+      <label class="wide">简介<input name="description" value="{{(edit.description or '') if edit else ''}}"></label>
+      <label class="wide">电影海报（选填）
+        <input type="file" name="poster" id="poster" accept=".jpg,.jpeg,.png,.webp" aria-describedby="poster-help">
+        <small id="poster-help">建议使用 2∶3 竖图，支持 JPG、PNG、WebP，最大 5 MB。{% if edit %}不选新图将保留现有海报。{% endif %}</small>
+      </label>
+      <div class="wide"><button>保存影片</button>{% if edit %} <a class="plain" href="?tab=movies">取消编辑</a>{% endif %}</div>
+    </div>
+  </form>
+</section>
+<div class="list">
+  {% for m in movies %}
+  <article class="show">
+    {% if m.poster_url %}<img class="movie-thumb" src="{{m.poster_url}}" loading="lazy" alt="{{m.title}}海报">{% endif %}
+    <div><strong>{{m.title}}</strong><small>{{m.movie_code}} · {{m.category}} · {{m.duration_min}} 分钟 · {{'已上架' if m.status else '已下架'}}</small></div>
+    <a href="?tab=movies&edit={{m.movie_id}}">编辑</a>{{remove(tab,m.movie_id)}}
+  </article>
+  {% endfor %}
+</div>
+<script defer src="/static/poster.js"></script>
+{% elif tab=='halls' %}<section class="panel"><h2>{{'编辑' if edit else '新增'}}影厅</h2><form class="fields" method="post">{{base(tab,edit.hall_id if edit)}}{{input('影厅名称','name',edit.hall_name if edit else '')}}<label>类型<select name="type">{% for t in ['2D','3D','IMAX','4DX'] %}<option {{'selected' if edit and edit.hall_type==t}}>{{t}}</option>{% endfor %}</select></label>{% if edit %}<label>状态<select name="status"><option value="1">启用</option><option value="0" {{'selected' if not edit.status}}>停用</option></select></label>{% else %}{{input('排数','rows',4,'number','min=1')}}{{input('每排座数','cols',8,'number','min=1')}}{% endif %}<button>保存影厅</button></form></section>
+{% if layout %}<section class="panel"><h2>座位布局</h2><p>调整后对新排片生效。</p><form class="fields" method="post">{{base(tab,edit.hall_id)}}<label>座位<select name="seat_id">{% for s in layout %}<option value="{{s.seat_id}}">{{s.row_no}}排{{s.col_no}}座 · {{states[s.seat_type]}} · {{'启用' if s.status else '停用'}}</option>{% endfor %}</select></label><label>类型<select name="seat_type"><option value="standard">普通</option><option value="accessible">无障碍</option><option value="couple">情侣</option></select></label><label>状态<select name="status"><option value="1">启用</option><option value="0">停用</option></select></label><button name="action" value="seat">保存座位</button></form></section>{% endif %}
+<div class="list">{% for h in halls %}<article class="show"><div><strong>{{h.hall_name}}</strong><small>{{h.hall_type}} · {{h.row_count}} 排 × {{h.col_count}} 座 · {{'启用' if h.status else '停用'}}</small></div><a href="?tab=halls&edit={{h.hall_id}}">编辑与座位布局</a>{{remove(tab,h.hall_id)}}</article>{% endfor %}</div>
+{% elif tab=='sessions' %}<section class="panel"><h2>新增排片</h2><form class="fields" method="post">{{base(tab)}}<label>影片<select name="movie">{% for m in movies if m.status %}<option value="{{m.movie_id}}">{{m.title}}</option>{% endfor %}</select></label><label>影厅<select name="hall">{% for h in halls if h.status %}<option value="{{h.hall_id}}">{{h.hall_name}}</option>{% endfor %}</select></label>{{input('开场时间','start','','datetime-local')}}{{input('基准票价（元）','price',40,'number','step=.01')}}{{input('语言版本','language','国语')}}<button>创建场次</button></form></section><div class="list">{% for s in shows %}<article class="show"><div><strong>{{s.title}} · {{s.hall_name}}</strong><small>{{s.start_time}} 至 {{s.end_time.strftime('%H:%M')}} · ¥{{s.base_price}} · {{states[s.status]}}</small></div>{% if s.status!='cancelled' %}{{remove(tab,s.session_id)}}{% endif %}</article>{% endfor %}</div>
+{% else %}{% macro customer() %}<label>观众<select name="id" required>{% for u in members %}<option value="{{u.user_id}}">{{u.username}} · Lv.{{u.member_level}} · ¥{{u.balance}} · {{u.points}} 分</option>{% endfor %}</select></label>{% endmacro %}
+<section class="panel"><h2>会员与模拟余额</h2><form class="fields" method="post">{{base(tab)}}{{customer()}}{{input('会员等级','level',1,'number','min=0')}}{{input('追加模拟余额（元）','credit',0,'number','step=.01')}}<button>更新会员</button></form></section><section class="panel"><h2>发放优惠券</h2><form class="fields" method="post">{{base(tab)}}{{customer()}}{{input('券名','name','观影礼券')}}<label>优惠类型<select name="kind"><option value="fixed">固定减免（元）</option><option value="percentage">比例减免（%）</option></select></label>{{input('使用门槛（元）','threshold',30,'number','step=.01')}}{{input('减免值','value',5,'number','step=.01')}}{{input('有效天数','days',30,'number','min=1')}}<button name="action" value="coupon">发券</button></form></section>{% endif %}{% endblock %}

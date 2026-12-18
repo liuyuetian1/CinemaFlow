@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from 'forms.html' import token with context %}
+{% block title %}订单详情 · 光幕影院{% endblock %}
+{% block body %}
+<a href="/orders" class="back">← 我的订单</a>
+<h1>{{o.title}}</h1>
+<p>{{o.start_time}} · {{o.hall_name}} · {{o.username}}</p>
+<section class="panel">
+  <div class="heading">
+    <h2>{{states[o.status]}}</h2><strong>{{o.ticket_count}} 张 · ¥{{o.pay_amount}}</strong>
+  </div>
+  <small>订单 {{o.order_no}} · 创建于 {{o.create_time}}</small>
+  {% if o.status=='pending' %}
+    <p class="notice" data-seconds="{{o.seconds_left}}">请在 15 分钟内且开场前付款</p>
+    <p>{% for s in held %}{{s.row_no}}排{{s.col_no}}座　{% endfor %}</p>
+    <form method="post">
+      {{token()}}
+      <label>优惠券
+        <select name="coupon">
+          <option value="">不使用优惠券</option>
+          {% for c in coupons %}
+            <option value="{{c.coupon_id}}">{{c.coupon_name}} · 减 {{c.discount_value}}{{'%' if c.coupon_type=='percentage' else ' 元'}}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button name="action" value="pay">模拟余额支付并出票</button>
+    </form>
+  {% elif o.status!='cancelled' %}
+    <p>原价 ¥{{o.total_amount}} · 优惠 ¥{{o.discount_amount}} · 实付 ¥{{o.pay_amount}}</p>
+  {% endif %}
+  {% for t in tickets %}
+    <div class="ticket">
+      <b>{{t.row_no}}排{{t.col_no}}座 · {{states[t.check_status]}}</b>
+      <code>{{t.ticket_code}}</code>
+    </div>
+  {% endfor %}
+  {% if o.status=='paid' %}
+    <div class="actions">
+      <button class="outline" onclick="window.print()">打印影票</button>
+      {% if o.refund_ratio and not tickets|selectattr('check_status','equalto','checked')|list %}
+        <form method="post">
+          {{token()}}
+          <button class="outline" name="action" value="refund">整单退票 · 退 {{(o.refund_ratio*100)|int}}%</button>
+        </form>
+      {% endif %}
+    </div>
+  {% elif o.status=='refunded' %}
+    <p class="notice">已退 ¥{{o.pay_amount-o.refund_fee}}，手续费 ¥{{o.refund_fee}}</p>
+  {% endif %}
+</section>
+{% endblock %}

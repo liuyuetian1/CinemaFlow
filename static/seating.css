@@ -1,0 +1,56 @@
+.auditorium {
+  display:grid;grid-template-columns:minmax(0,1fr) 320px;
+  gap:20px;margin-top:24px;align-items:stretch;
+}
+.floor,.stub {border:1px solid #304057;border-radius:18px;min-width:0}
+.floor {
+  background:radial-gradient(ellipse at 50% -30%,#254364 0%,#111b2b 55%,#101825);
+  padding:38px 24px 24px;display:flex;flex-direction:column;justify-content:center;
+}
+.floor .screen {
+  width:min(84%,560px);border-top:3px solid #c6e5ff;border-radius:50% 50% 0 0;
+  color:#c1d4e9;font-size:12px;letter-spacing:.5em;line-height:2.2;
+  background:linear-gradient(#7cbfff36,transparent);margin:0 auto 22px;
+  box-shadow:0 -9px 20px -13px #c7ebff;
+}
+.floor .seat span {font-size:13px;padding:10px 0;white-space:nowrap}
+.floor .seat.available:hover span {border-color:#ffe5ad}
+.floor .seat input:checked + span {box-shadow:inset 0 -4px #ce873c,0 0 14px #ffc45624}
+.floor .legend {margin:26px auto 8px}
+.floor small,.stub>small {text-align:center;font-size:12px}
+.stub {position:relative;padding:24px;background:#182334;display:flex;flex-direction:column}
+.stub-title,.preferences {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stub-title {margin-bottom:16px}
+.stub-title h2 {font-size:21px;margin:0;letter-spacing:.06em}
+.stub-title h2:before {content:'';display:inline-block;width:4px;height:17px;background:var(--gold);margin-right:10px}
+.preferences label {flex:1;color:#bfcede;font-size:13px}
+.preferences select {font-size:15px}
+.stub .outline,.stub>button {width:100%}
+.stub .outline {background:#2b2a29}
+.stub .outline:hover {background:#493623}
+.stub p {font-size:13px;margin:12px 0;min-height:42px}
+.stub output {
+  position:relative;border-top:2px dashed #3a4b60;white-space:pre-line;
+  color:#ffce8b;display:block;font-size:16px;font-weight:600;
+  padding:20px 0;margin-top:auto;line-height:1.8;
+}
+.stub output:before,.stub output:after {
+  content:'';position:absolute;top:-11px;background:#0b101a;
+  border:1px solid #304057;border-radius:50%;width:18px;height:18px;
+}
+.stub output:before {left:-35px;clip-path:inset(0 0 0 50%)}
+.stub output:after {right:-35px;clip-path:inset(0 50% 0 0)}
+.stub>small {margin-top:10px}
+@media(max-width:960px) {
+  .auditorium {grid-template-columns:minmax(0,1fr);gap:14px}
+  .floor {padding:24px 10px 18px}
+  .floor .screen {margin-bottom:8px}
+  .floor .legend {margin-top:14px}
+  .stub p {min-height:0}
+}
+@media(max-width:520px) {
+  .floor .seats {gap:4px;grid-template-columns:repeat(var(--cols),minmax(32px,46px))}
+  .floor .seat span {font-size:11px}
+  .floor .legend {gap:4px}
+  .floor small {font-size:11px}
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CinemaFlow · 光幕影院{% endblock %}</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/cinema.css">
+  {% block head %}{% endblock %}
+  <script defer src="/static/booking.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="/"><img src="/static/mark.svg" alt="">CinemaFlow</a>
+    <nav>
+      <a href="/" class="{{'active' if request.endpoint in ['movies','movie','seats']}}">影片排片</a>
+      {% if g.user and g.user.role=='admin' %}
+        <a href="/manage" class="{{'active' if request.endpoint=='manage'}}">影院管理</a>
+        <a href="/reports" class="{{'active' if request.endpoint=='reports'}}">营业报表</a>
+      {% else %}
+        <a href="/orders" class="{{'active' if request.endpoint in ['orders','order_detail']}}">我的订单</a>
+        {% if g.user and g.user.role=='cashier' %}
+          <a href="/desk">售票台</a><a href="/check">检票</a>
+        {% endif %}
+      {% endif %}
+    </nav>
+    {% if g.user %}
+    <form class="identity" method="post" action="/logout">
+      <input type="hidden" name="csrf" value="{{session.csrf}}">
+      <span>{{roles[g.user.role]}} · {{g.user.username}}</span><button class="plain">退出</button>
+    </form>
+    {% else %}<a class="outline" href="/login">登录 / 注册</a>{% endif %}
+  </div>
+</header>
+<main>
+  {% for msg in get_flashed_messages() %}<p class="notice" role="status">{{msg}}</p>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+<footer>光幕影院　 /　 CinemaFlow　 ·　 本地演示，所有支付均使用模拟余额</footer>
+</body>
+</html>
