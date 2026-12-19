@@ -1,0 +1,23 @@
+name: 提出改进建议
+description: 分享一个值得改进的观影或影院运营场景
+title: "[建议] "
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      placeholder: 哪一类用户，在什么情况下遇到什么困难？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的操作或结果
+      placeholder: 例如，同行 6 人没有整排连座时，允许选择前后两排各 3 人。
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: 需要考虑的边界情况
+      placeholder: 是否会影响现有购票、退票或其他人的座位选择？

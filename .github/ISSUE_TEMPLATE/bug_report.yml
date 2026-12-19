@@ -1,0 +1,40 @@
+name: 报告错误
+description: 描述一个可以复现的界面、选座或购票问题
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 请先移除密码、令牌、真实订单和票码。截图请遮挡个人信息。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 在哪里遇到问题？
+      options:
+        - 在线选座示例
+        - 离线选座示例
+        - 本地系统启动或数据库
+        - 本地系统观众端
+        - 本地系统售票台
+        - 本地系统管理员端
+        - 文档或其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: 例如，选择双区厅、5 人、中排，再点击「帮我找座」。
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: 预期和实际结果
+      description: 可以附上经过脱敏的截图或报错信息。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 请填写操作系统、浏览器和项目版本。涉及后端时，请补充 Python 和 MySQL 版本。

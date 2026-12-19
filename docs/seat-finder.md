@@ -1,6 +1,6 @@
 # 把同行选座用到自己的项目里
 
-解压后双击 [examples/seats.html](../examples/seats.html)。全程离线，场景切换时重新绘制座位图，刷新后恢复初始状态。网页本身不需要 Node.js。
+[在线体验](https://liuyuetian1.github.io/CinemaFlow/)或解压后双击 [examples/seats.html](../examples/seats.html)。两者共用一套模拟数据和选座逻辑。场景切换时重新绘制座位图，刷新后恢复初始状态。网页本身不需要 Node.js。
 
 ## 先改一排座位
 
