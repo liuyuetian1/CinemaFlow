@@ -2,19 +2,34 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>同行选座 · CinemaFlow 离线体验</title>
+<title>同行选座 · CinemaFlow 光幕影院</title>
+<meta name="description" content="试试为 1 至 12 人推荐连座。自由切换普通厅、双区厅和临近满座的座位图，无需登录。">
+<link rel="icon" href="../static/mark.svg">
 <link rel="stylesheet" href="../static/cinema.css">
 <link rel="stylesheet" href="../static/seating.css">
+<style>
+  .bar, footer {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  header a,footer a {font-size:14px}
+  .heading label {margin:0}
+  .heading p {margin:0}
+  .heading h1 {margin:5px 0}
+  @media(max-width:660px){
+    .heading label {width:100%}
+    .heading {gap:12px}
+    .heading p {font-size:14px}
+  }
+</style>
 <header>
   <div class="bar">
     <div class="brand"><img src="../static/mark.svg" alt="">CinemaFlow</div>
-    <span class="eyebrow">离线体验　 /　 SEAT LAB</span>
+    <a href="https://github.com/liuyuetian1/CinemaFlow">GitHub 项目 ↗</a>
   </div>
 </header>
 <main>
   <div class="heading">
-    <div><h1>一起坐，怎么选？</h1>
-    <p>试着找 3 个连座，再切换到满座前的最后几分钟。</p></div>
+    <div><div class="eyebrow">同行选座　 /　 SEAT LAB</div>
+    <h1>一起坐，怎么选？</h1>
+    <p id="tip" aria-live="polite">点「帮我找座」寻找三个连座，再换一组看看。</p></div>
     <label>模拟场景
       <select id="scene">
         <option value="normal">普通厅 · 余座充足</option>
@@ -37,7 +52,10 @@
     </aside>
   </div>
 </main>
-<footer>样例数据保存在本页。编辑布局字符，就能试验自己的放映厅。</footer>
+<footer>
+  <span>仅使用模拟座位数据，刷新即可重新体验。</span>
+  <a href="https://github.com/liuyuetian1/CinemaFlow/blob/main/docs/seat-finder.md">了解评分规则与代码复用 →</a>
+</footer>
 <script src="../static/seat-finder.js"></script>
 <script>
   // . 普通座，X 已售，L 锁定，A 无障碍座，空格表示没有座位。
@@ -47,7 +65,14 @@
     last:   ['XX.XXXXX', 'XXLXXX.X', 'X.XXXXXX', 'XXXX.XXX', 'AXXXXXXX']
   };
   const scene = document.querySelector('#scene');
+  const tips = {
+    normal: '点「帮我找座」寻找三个连座，再换一组看看。',
+    aisle: '一侧最多坐四人。试着选 5 人，看看系统会不会跨过道找座。',
+    last: '只剩零散座位。试着从 2 人改为 1 人，或手动分开选。'
+  };
   function draw() {
+    document.querySelector('#tip').textContent = tips[scene.value];
+    document.querySelector('.auditorium').dataset.groupSize = scene.value === 'last' ? '2' : '3';
     const layout = layouts[scene.value];
     const map = document.querySelector('.seats');
     map.replaceChildren();
@@ -62,6 +87,9 @@
       const input = document.createElement('input');
       input.type = 'checkbox';
       input.name = 'seat';
+      const kind = cell === 'A' ? '无障碍座' : '普通座';
+      const state = {sold:'已售', locked:'锁定', available:'可售'}[status];
+      input.setAttribute('aria-label', row + '排' + col + '座，' + kind + '，' + state);
       input.disabled = status !== 'available';
       Object.assign(input.dataset, {row, col, cents:4000, type:cell === 'A' ? 'accessible' : 'standard'});
       const text = document.createElement('span');
@@ -71,7 +99,11 @@
     }));
   }
   draw();
-  scene.onchange = () => { draw(); mountSeating(document.querySelector('.auditorium')); };
+  function loadScene() {
+    draw();
+    mountSeating(document.querySelector('.auditorium'));
+  }
+  scene.onchange = loadScene;
 </script>
 <script src="../static/seating.js"></script>
 </html>

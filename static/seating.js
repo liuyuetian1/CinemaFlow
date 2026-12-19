@@ -20,7 +20,8 @@ function mountSeating(form) {
     <button type="button" class="outline">帮我找座</button>
     <p role="status"></p>`;
   const [count, zone] = panel.querySelectorAll('select');
-  for (let n = 1; n <= 12; n++) count.add(new Option(n + ' 人', n, n === 2, n === 2));
+  const groupSize = Number(form.dataset.groupSize || 2);
+  for (let n = 1; n <= 12; n++) count.add(new Option(n + ' 人', n, n === groupSize, n === groupSize));
   const [clear, suggest] = panel.querySelectorAll('button');
   const hint = panel.querySelector('p');
   let groups = [], index = 0;

@@ -1,0 +1,54 @@
+name: Seat demo
+on:
+  push:
+    branches: [main]
+    paths:
+      - examples/seats.html
+      - static/cinema.css
+      - static/seating.css
+      - static/seat-finder.js
+      - static/seating.js
+      - static/mark.svg
+      - tests/seats.test.cjs
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: seat-demo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/seats.test.cjs
+      - name: Package only the standalone example and its assets
+        run: |
+          mkdir -p _site/static
+          sed 's|\.\./static/|./static/|g' examples/seats.html > _site/index.html
+          cp static/{mark.svg,cinema.css,seating.css,seat-finder.js,seating.js} _site/static/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish seat demo
+        id: publish
+        uses: actions/deploy-pages@v4
